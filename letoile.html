@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'étoile — Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0e0e0e;
+    --dark: #1a1a1a;
+    --gold: #c9a84c;
+    --gold-light: #e2c47a;
+    --white: #f5f5f5;
+    --muted: rgba(255,255,255,0.55);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Raleway', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow: hidden;
+  }
+
+  /* ── PAGES ── */
+  .page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s ease;
+  }
+  .page.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── ACCUEIL ── */
+  #home {
+    background: linear-gradient(to right, rgba(0,0,0,.15) 0%, rgba(0,0,0,.72) 40%, rgba(0,0,0,.88) 100%),
+                url('https://www.idgastronomic.com/wp-content/uploads/2023/01/Kebab-de-Pollo-Asado-y-Loncheado-slider.jpg') left center / cover no-repeat;
+  }
+
+  .home-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+    padding: 54px 24px 0;
+  }
+
+  .logo {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    color: var(--white);
+    letter-spacing: 1px;
+    line-height: 1;
+    text-shadow: 0 2px 24px rgba(0,0,0,.6);
+  }
+
+  .tagline {
+    font-size: .8rem;
+    font-weight: 300;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .divider {
+    width: 48px;
+    height: 1px;
+    background: var(--gold);
+    margin: 4px auto 18px;
+  }
+
+  /* ── HEADER NAV ── */
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    background: rgba(14,14,14,.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(201,168,76,.18);
+    height: 54px;
+  }
+
+  .nav-item {
+    position: relative;
+  }
+
+  .nav-btn {
+    height: 54px;
+    padding: 0 28px;
+    border: none;
+    background: transparent;
+    color: var(--white);
+    font-family: 'Raleway', sans-serif;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color .2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-btn:hover { color: var(--gold); }
+
+  .nav-btn .arrow {
+    font-size: .55rem;
+    transition: transform .2s;
+    color: var(--gold);
+  }
+  .nav-item:hover .arrow { transform: rotate(180deg); }
+
+  /* séparateur vertical */
+  .nav-sep {
+    width: 1px;
+    height: 20px;
+    background: rgba(201,168,76,.25);
+  }
+
+  /* Dropdown */
+  .dropdown {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 180px;
+    background: #0e0e0e;
+    border: 1px solid rgba(201,168,76,.22);
+    border-top: 2px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    transform: translateX(-50%) translateY(-6px);
+  }
+  .nav-item:hover .dropdown {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .dropdown-btn {
+    padding: 13px 20px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Raleway', sans-serif;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    transition: color .2s, background .2s;
+  }
+  .dropdown-btn:last-child { border-bottom: none; }
+  .dropdown-btn:hover { color: var(--gold); background: rgba(201,168,76,.06); }
+
+  /* ── INNER PAGES ── */
+  #carte, #info, #contact {
+    background: var(--dark);
+    overflow-y: auto;
+  }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 640px;
+    padding: 80px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    overflow-y: auto;
+    max-height: 100vh;
+  }
+
+  .back-btn {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    color: var(--gold);
+    font-family: 'Raleway', sans-serif;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    transition: opacity .2s;
+  }
+  .back-btn:hover { opacity: .7; }
+  .back-btn::before { content: '←'; font-size: .9rem; }
+
+  .page-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    color: var(--white);
+    line-height: 1;
+  }
+
+  /* CARTE */
+  .menu-section { display: flex; flex-direction: column; gap: 8px; }
+
+  .menu-section h3 {
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-bottom: 1px solid rgba(201,168,76,.2);
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+
+  .menu-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+  .menu-item span { font-size: .88rem; font-weight: 300; color: var(--white); }
+  .menu-item .price { font-size: .82rem; font-weight: 500; color: var(--gold-light); white-space: nowrap; }
+
+  /* HORAIRES */
+  .hours-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+  }
+
+  .day-block { display: flex; flex-direction: column; gap: 3px; }
+  .day-block .day {
+    font-size: .68rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .day-block .slots { font-size: .82rem; font-weight: 300; color: var(--muted); line-height: 1.7; }
+
+  /* CONTACT */
+  .contact-block { display: flex; flex-direction: column; gap: 20px; }
+  .contact-item { display: flex; flex-direction: column; gap: 4px; }
+  .contact-label {
+    font-size: .65rem;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .contact-value {
+    font-size: .9rem;
+    font-weight: 300;
+    color: var(--white);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .contact-value:hover { color: var(--gold-light); }
+
+  /* status pill */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #888;
+  }
+  .status.open .status-dot { background: #6fcf97; }
+  .status.open { color: #6fcf97; }
+  .status.closed .status-dot { background: #e05252; }
+  .status.closed { color: #e05252; }
+</style>
+</head>
+<body>
+
+<!-- HEADER NAV -->
+<header class="site-header">
+  <div class="nav-item">
+    <button class="nav-btn" onclick="show('home')">Accueil</button>
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-item">
+    <button class="nav-btn">Notre carte <span class="arrow">▼</span></button>
+    <div class="dropdown">
+      <button class="dropdown-btn" onclick="show('tacos')">Nos tacos</button>
+      <button class="dropdown-btn" onclick="show('burgers')">Nos burgers</button>
+      <button class="dropdown-btn" onclick="show('assiettes')">Nos assiettes</button>
+    </div>
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-item">
+    <button class="nav-btn" onclick="show('info')">Informations</button>
+  </div>
+  <div class="nav-sep"></div>
+  <div class="nav-item">
+    <button class="nav-btn" onclick="show('contact')">Contact</button>
+  </div>
+</header>
+
+<!-- ACCUEIL -->
+<section class="page active" id="home">
+  <div class="home-inner">
+    <div class="logo">L'étoile</div>
+    <div class="tagline">Restaurant kebab</div>
+    <div class="divider"></div>
+    <div id="home-status" class="status"></div>
+  </div>
+</section>
+
+<!-- TACOS -->
+<section class="page" id="tacos">
+  <div class="page-wrap">
+    <button class="back-btn" onclick="show('home')">Accueil</button>
+    <div class="page-title">Nos tacos</div>
+  </div>
+</section>
+
+<!-- BURGERS -->
+<section class="page" id="burgers">
+  <div class="page-wrap">
+    <button class="back-btn" onclick="show('home')">Accueil</button>
+    <div class="page-title">Nos burgers</div>
+  </div>
+</section>
+
+<!-- ASSIETTES -->
+<section class="page" id="assiettes">
+  <div class="page-wrap">
+    <button class="back-btn" onclick="show('home')">Accueil</button>
+    <div class="page-title">Nos assiettes</div>
+  </div>
+</section>
+
+<!-- INFORMATIONS -->
+<section class="page" id="info">
+  <div class="page-wrap">
+    <button class="back-btn" onclick="show('home')">Accueil</button>
+    <div class="page-title">Horaires</div>
+
+    <div class="hours-grid">
+      <div class="day-block">
+        <span class="day">Lundi</span>
+        <span class="slots">11:30 – 14:30<br>18:30 – 22:00</span>
+      </div>
+      <div class="day-block">
+        <span class="day">Mardi</span>
+        <span class="slots">11:30 – 14:30<br>18:30 – 22:00</span>
+      </div>
+      <div class="day-block">
+        <span class="day">Mercredi</span>
+        <span class="slots">11:30 – 14:30<br>18:30 – 22:00</span>
+      </div>
+      <div class="day-block">
+        <span class="day">Jeudi</span>
+        <span class="slots">11:30 – 14:30<br>18:30 – 22:00</span>
+      </div>
+      <div class="day-block">
+        <span class="day">Vendredi</span>
+        <span class="slots">11:30 – 14:30<br>18:30 – 22:00</span>
+      </div>
+      <div class="day-block">
+        <span class="day">Samedi</span>
+        <span class="slots">11:30 – 14:30<br>18:30 – 22:00</span>
+      </div>
+      <div class="day-block">
+        <span class="day">Dimanche</span>
+        <span class="slots">18:30 – 22:00</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="page" id="contact">
+  <div class="page-wrap">
+    <button class="back-btn" onclick="show('home')">Accueil</button>
+    <div class="page-title">Contact</div>
+
+    <div class="contact-block">
+      <div class="contact-item">
+        <span class="contact-label">Adresse</span>
+        <a class="contact-value" href="https://letoilechasseneuildupoitou.eatbu.com/?lang=fr#map" target="_blank" rel="noopener">
+          Allée du Nord 5<br>86360 Chasseneuil-du-Poitou, France
+        </a>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">Téléphone</span>
+        <a class="contact-value" href="tel:+33549378332">+33 5 49 37 83 32</a>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">E-mail</span>
+        <a class="contact-value" href="mailto:omar.kribii@hotmail.fr">omar.kribii@hotmail.fr</a>
+      </div>
+    </div>
+
+    <div class="divider" style="margin:0"></div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:.65rem;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold)">Horaires d'ouverture</span>
+      <div class="hours-grid" style="margin-top:8px">
+        <div class="day-block"><span class="day">Lundi</span><span class="slots">11:30–14:30<br>18:30–22:00</span></div>
+        <div class="day-block"><span class="day">Mardi</span><span class="slots">11:30–14:30<br>18:30–22:00</span></div>
+        <div class="day-block"><span class="day">Mercredi</span><span class="slots">11:30–14:30<br>18:30–22:00</span></div>
+        <div class="day-block"><span class="day">Jeudi</span><span class="slots">11:30–14:30<br>18:30–22:00</span></div>
+        <div class="day-block"><span class="day">Vendredi</span><span class="slots">11:30–14:30<br>18:30–22:00</span></div>
+        <div class="day-block"><span class="day">Samedi</span><span class="slots">11:30–14:30<br>18:30–22:00</span></div>
+        <div class="day-block"><span class="day">Dimanche</span><span class="slots">18:30–22:00</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // Status ouvert/fermé
+  function updateStatus() {
+    const now = new Date();
+    const day = now.getDay(); // 0=dim, 1=lun...
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const t = h * 60 + m;
+
+    const lunch = t >= 11*60+30 && t < 14*60+30;
+    const dinner = t >= 18*60+30 && t < 22*60;
+    const sundayLunch = day === 0 && lunch;
+
+    let open = false;
+    if (day === 0) { open = dinner; }
+    else { open = lunch || dinner; }
+
+    const el = document.getElementById('home-status');
+    if (open) {
+      const closing = lunch ? '14:30' : '22:00';
+      el.className = 'status open';
+      el.innerHTML = `<span class="status-dot"></span> Ouvert — ferme à ${closing}`;
+    } else {
+      // find next opening
+      let msg = 'Actuellement fermé';
+      if ((day !== 0) && t < 11*60+30) msg = 'Ouverture à 11:30';
+      else if (t < 18*60+30) msg = 'Ouverture à 18:30';
+      else msg = 'Rouverture demain à 11:30';
+      if (day === 0 && t < 18*60+30) msg = 'Ouverture ce soir à 18:30';
+      el.className = 'status closed';
+      el.innerHTML = `<span class="status-dot"></span> Fermé — ${msg}`;
+    }
+  }
+
+  updateStatus();
+  setInterval(updateStatus, 60000);
+</script>
+</body>
+</html>
